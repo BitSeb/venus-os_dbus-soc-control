@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Forward signals to the child process
+trap 'kill -TERM $PID' TERM INT
+
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+exec 2>&1
+python $(realpath $SCRIPT_DIR/../dbus-soc-control.py) &
+
+# Capture the PID of the child process
+PID=$!
+
+# Wait for the child process to exit
+wait $PID
+
+# Capture the exit status
+EXIT_STATUS=$?
+
+# Exit with the same status
+exit $EXIT_STATUS
+
